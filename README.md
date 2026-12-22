@@ -140,4 +140,8 @@ app\Spotter.exe --gatetest tests\Fixture\bin\out\Fixture.exe
 
 Spotter hides itself from screenshots and recordings. Set `SPOTTER_SHOW_IN_CAPTURE=1` to film it.
 
+## License
+
+[MIT](LICENSE)
+
 <sub>Inspired by OpenAI's Skydive, with its own code and design. Not connected with OpenAI or Anthropic.</sub>
