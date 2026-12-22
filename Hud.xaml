@@ -1,0 +1,74 @@
+<Window x:Class="Spotter.Hud"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Spotter" Width="740" SizeToContent="Height" WindowStyle="None" ResizeMode="NoResize" Topmost="True" ShowInTaskbar="False"
+        WindowStartupLocation="Manual" Background="White" FontFamily="Switzer, Segoe UI Variable Text, Segoe UI" FontSize="15"
+        TextOptions.TextFormattingMode="Display" UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Window.Resources>
+        <SolidColorBrush x:Key="Ink" Color="#0A0A0A"/>
+        <SolidColorBrush x:Key="Grey" Color="#5F6368"/>
+        <SolidColorBrush x:Key="Field" Color="#EFEFEF"/>
+        <Style x:Key="Focus"><Setter Property="Control.Template"><Setter.Value><ControlTemplate>
+            <Rectangle Stroke="{StaticResource Ink}" StrokeThickness="2" Margin="-3"/>
+        </ControlTemplate></Setter.Value></Setter></Style>
+        <Style TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+            <Setter Property="Background" Value="{StaticResource Field}"/>
+            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+            <Setter Property="Padding" Value="16,8,16,9"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+                <Border x:Name="B" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Opacity" Value="0.82"/></Trigger>
+                    <Trigger Property="IsPressed" Value="True"><Setter TargetName="B" Property="Opacity" Value="0.65"/></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style TargetType="RadioButton">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{StaticResource Grey}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+                <Border x:Name="B" Background="Transparent" Padding="13,6,13,7"><ContentPresenter/></Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsChecked" Value="True"><Setter TargetName="B" Property="Background" Value="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/><Setter Property="Foreground" Value="White"/></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="124"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <!-- The floating eye (Orb.cs) lands here, half out of the bar. The block's colour is the state. -->
+        <Border x:Name="Block" MouseLeftButtonDown="Drag" Cursor="SizeAll" ToolTip="Drag to move">
+            <Border.Background><SolidColorBrush x:Name="BlockColor" Color="#2B4BFF"/></Border.Background>
+        </Border>
+        <StackPanel Grid.Column="1" Margin="24,18,18,14">
+            <ScrollViewer x:Name="SayScroll" MaxHeight="300" VerticalScrollBarVisibility="Auto" Visibility="Collapsed" Margin="0,2,6,16" Focusable="False">
+                <TextBox x:Name="Say" IsReadOnly="True" BorderThickness="0" Background="Transparent" TextWrapping="Wrap" FontSize="18" Foreground="{StaticResource Ink}" Padding="-2,0,0,0"
+                         TextBlock.LineHeight="26" IsTabStop="False" AutomationProperties.Name="Answer" AutomationProperties.LiveSetting="Polite"/>
+            </ScrollViewer>
+            <StackPanel x:Name="Choice" Orientation="Horizontal" Visibility="Collapsed" Margin="0,0,0,8">
+                <Button x:Name="Yes" Background="{StaticResource Ink}" Foreground="White" Click="YesClick"/>
+                <Button x:Name="No" Content="Stop" Margin="10,0,0,0" Click="NoClick"/>
+            </StackPanel>
+            <Grid x:Name="InputRow" Height="42">
+                <TextBlock x:Name="Hint" Foreground="#8A8F98" FontSize="26" FontFamily="Switzer, Segoe UI Variable Display, Segoe UI" VerticalAlignment="Center" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"/>
+                <TextBox x:Name="Box" BorderThickness="0" Background="Transparent" FontSize="26" FontFamily="Switzer, Segoe UI Variable Display, Segoe UI" VerticalAlignment="Center" Padding="-2,0,0,0" MaxLength="4000"
+                         CaretBrush="{StaticResource Ink}" PreviewKeyDown="BoxKey" TextChanged="BoxText" AutomationProperties.Name="Question or task"/>
+            </Grid>
+            <DockPanel Margin="0,10,0,0">
+                <StackPanel x:Name="Tools" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <Button x:Name="Mic" Click="MicClick" Padding="10,5,10,6" Background="Transparent" ToolTip="Speak (Windows voice typing)" AutomationProperties.Name="Speak">
+                        <TextBlock Text="&#xE720;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" FontWeight="Normal"/>
+                    </Button>
+                    <RadioButton x:Name="AskMode" Content="Ask" GroupName="Mode" Tag="#2B4BFF" IsChecked="True" Checked="ModeChanged" ToolTip="Answers about your screen. Can't click or type."/>
+                    <RadioButton x:Name="DoMode" Content="Do" GroupName="Mode" Tag="#0B8A4B" Checked="ModeChanged" ToolTip="Uses the mouse and keyboard in apps you allow."/>
+                </StackPanel>
+                <TextBlock x:Name="Foot" Foreground="{StaticResource Grey}" FontSize="12.5" Margin="0,0,12,7" VerticalAlignment="Bottom" TextWrapping="Wrap"/>
+            </DockPanel>
+        </StackPanel>
+    </Grid>
+</Window>

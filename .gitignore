@@ -1,0 +1,10 @@
+bin/
+obj/
+app/
+settings.json
+eye-place.txt
+last-run.txt
+/tour/
+.vs/
+*.user
+.env*
