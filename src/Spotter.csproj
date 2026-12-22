@@ -13,7 +13,9 @@
     <RootNamespace>Spotter</RootNamespace>
     <ApplicationIcon>spotter.ico</ApplicationIcon>
     <Version>0.1.0</Version>
-    <DefaultItemExcludes>$(DefaultItemExcludes);tests\**;app\**</DefaultItemExcludes>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishReadyToRun>true</PublishReadyToRun>
   </PropertyGroup>
   <ItemGroup><EmbeddedResource Include="Eye.fx" LogicalName="Eye.fx" /></ItemGroup>
 </Project>

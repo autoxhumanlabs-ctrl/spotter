@@ -1,0 +1,22 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash     # waits for a window app to finish; PowerShell would not
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 9.0.x
+      - run: dotnet publish src -o app
+      - run: dotnet publish tests/Fixture -o tests/Fixture/bin/out
+      - run: app/Spotter.exe --selftest

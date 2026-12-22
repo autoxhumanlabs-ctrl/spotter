@@ -1,16 +1,20 @@
 <img src="docs/img/hero.png" alt="Spotter. The letter o is a glossy blue eye looking at the mouse pointer. Ask about your screen. It looks, answers and points.">
 
+[![Build](https://github.com/autoxhumanlabs-ctrl/spotter/actions/workflows/build.yml/badge.svg)](https://github.com/autoxhumanlabs-ctrl/spotter/actions/workflows/build.yml)
+
 Spotter is a screen agent for Windows. A small eye floats over your apps. Click it, ask about anything on your screen, and it answers
 and draws a box around the thing you need. Or give it a job, and it uses the mouse and keyboard for you, in the apps you allow.
 
 It runs on Claude Haiku through your own [Claude Code](https://claude.com/claude-code) sign-in. One answer takes about 3 seconds and
 uses well under a cent of your plan.
 
+[Install](#install) | [Safety](#safety) | [Privacy](#privacy) | [Limits](#limits) | [Development](#development)
+
 <img src="docs/img/demo.gif" alt="Recording: the eye watches the pointer, flies to the bar, answers a question about a poster app and boxes the Page size setting, then moves to the Export button and asks before replacing a file.">
 
 <sub>Recorded with the built-in tour. The question and Claude's answer are real. The export job in the second half is acted out.</sub>
 
-## The eye tells you what it's doing
+## The eye
 
 <img src="docs/img/moods.png" alt="Seven states of the eye: watching you, listening, thinking, pleased, working in green, needs your OK in yellow, and asleep.">
 
@@ -20,7 +24,7 @@ uses well under a cent of your plan.
 - When it needs a decision it comes back, turns yellow and waits.
 - Press the mic and speak, and your voice runs through it as rings. Walk away and it falls asleep.
 
-The eye is one pixel shader ([`Eye.fx`](Eye.fx)): porcelain, a glass iris with real refraction, and a glossy lid. It uses no image files.
+The eye is one pixel shader ([`Eye.fx`](src/Eye.fx)): porcelain, a glass iris with real refraction, and a glossy lid. It uses no image files.
 Clicks around it go through to the app underneath, it hides while a game or film fills the screen, and it stops floating and flying if
 you've turned animations off in Windows. Floating costs about 3% of one processor core.
 
@@ -40,11 +44,12 @@ circles, arrows and labels. A follow-up question takes a fresh look. It has no w
 Do works in small steps: look at the app, choose the next actions, check each one, act, look again. Out of the box it may use
 Calculator, Notepad and Paint. It starts on Haiku and asks Sonnet for help only when it gets stuck.
 
-## What stops it from doing something stupid
+## Safety
 
-These rules are code (mostly in [`Gate.cs`](Gate.cs)), not instructions to the model.
+Spotter checks every click and key press before it happens. These rules are code (mostly in [`Gate.cs`](src/Gate.cs)), not
+instructions to the model.
 
-| Before every click and key press | |
+| Check | What happens |
 |---|---|
 | Is this app on your list? | If not, blocked. Common terminals, password managers and trading apps are refused even if you list them. |
 | What is really under the pointer? | Windows' own accessibility data decides. The model's word for it is never enough. |
@@ -54,7 +59,7 @@ These rules are code (mostly in [`Gate.cs`](Gate.cs)), not instructions to the m
 
 **Esc twice** stops everything. Moving your mouse or typing pauses it.
 
-## What leaves your computer
+## Privacy
 
 - **Ask** sends your question and a picture of the whole screen to Claude, so close anything private first.
 - **Do** sends your task, pictures of the allowed app's own windows, and the names of what's in them: buttons, tabs, list rows, boxes.
@@ -72,13 +77,13 @@ brings `claude.exe`), signed in.
 ```powershell
 git clone https://github.com/autoxhumanlabs-ctrl/spotter
 cd spotter
-dotnet publish -c Release -r win-x64 --self-contained false -p:PublishReadyToRun=true -o app
+dotnet publish src -o app
 app\Spotter.exe
 ```
 
 Click the eye or press **Ctrl+Shift+Space**.
 
-| Key | |
+| Key | Action |
 |---|---|
 | Enter | Ask, or start the job |
 | Tab | Switch between Ask and Do |
@@ -98,16 +103,16 @@ Open the settings from the eye's menu, add the app, and restart Spotter:
 `process` is the name in Task Manager's Details tab, without `.exe`. Leave `trusted` off for anything that can send, delete or pay: then
 Enter and spots Windows can't identify ask first. Buttons with no name always ask. Allowing a browser allows every site in it, your bank included.
 
-## Good to know
+## Limits
 
 - It's a personal project, tested on one PC. Watch it when you give it a job.
 - Haiku sometimes misreads small or crowded screens. The checks above limit the damage, not the mistakes.
 - The list of risky button words is English. Add your own language under `extraRiskWords` in the settings.
 - Claude Haiku and Sonnet count against your Claude plan's limits.
 
-## For developers
+## Development
 
-.NET 9 and WPF, with no packages.
+.NET 9 and WPF, with no packages. The code is in `src`, and [`docs/SPEC.md`](docs/SPEC.md) explains the design decisions.
 
 | File | What it does |
 |---|---|
@@ -118,7 +123,6 @@ Enter and spots Windows can't identify ask first. Buttons with no name always as
 | `Gate.cs` | The rules for what is blocked and what needs your OK |
 | `Eyes.cs`, `Hands.cs` | Screenshots and accessibility data; mouse, keyboard and the stop keys |
 | `Brain.cs` | Talks to Claude Code |
-| `docs/SPEC.md` | Why it's built this way |
 
 ```powershell
 app\Spotter.exe --selftest                 # 113 checks of the safety rules, no screen or mouse
@@ -130,7 +134,7 @@ app\Spotter.exe --bench CalculatorApp      # how well Haiku aims, without clicki
 `--gatetest` really moves the mouse, in a test window with fake Send, Delete and Pay buttons:
 
 ```powershell
-dotnet publish tests\Fixture -c Release -o tests\Fixture\bin\out
+dotnet publish tests\Fixture -o tests\Fixture\bin\out
 app\Spotter.exe --gatetest tests\Fixture\bin\out\Fixture.exe
 ```
 
